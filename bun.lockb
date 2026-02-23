@@ -1,0 +1,433 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useParams, useNavigate } from 'react-router-dom';
+import { getLanguageContent } from '@/data/languageContent';
+import { useAppStore } from '@/store/useAppStore';
+import LearnByPlay from '@/components/LearnByPlay';
+import { getGamesForLanguage } from '@/data/gameData';
+import {
+  ArrowLeft, BookOpen, Youtube, Gamepad2, Code, Rocket,
+  ChevronDown, ChevronRight, CheckCircle2, Circle, Clock,
+  ExternalLink, Copy, Check, Star, Play, AlertCircle,
+} from 'lucide-react';
+
+type TabId = 'topics' | 'videos' | 'games' | 'practice' | 'projects';
+
+const tabs: { id: TabId; label: string; icon: any }[] = [
+  { id: 'topics', label: 'Topics', icon: BookOpen },
+  { id: 'videos', label: 'YouTube', icon: Youtube },
+  { id: 'games', label: 'Learn By Play 🎮', icon: Gamepad2 },
+  { id: 'practice', label: 'Coding Problems', icon: Code },
+  { id: 'projects', label: 'Projects', icon: Rocket },
+];
+
+const LanguageDetail = () => {
+  const { name } = useParams<{ name: string }>();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<TabId>('topics');
+  const content = getLanguageContent(name || '');
+  const { user, completeTopic } = useAppStore();
+
+  return (
+    <div className="min-h-screen bg-background cyber-grid">
+      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[150px] pointer-events-none" />
+
+      <div className="relative max-w-5xl mx-auto px-4 py-8">
+        {/* Header */}
+        <motion.div className="flex items-center gap-4 mb-6" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+          <button onClick={() => navigate(-1)} className="p-2 rounded-lg glass-card text-muted-foreground hover:text-foreground transition-colors">
+            <ArrowLeft size={20} />
+          </button>
+          <div>
+            <h1 className="font-display text-2xl md:text-3xl font-bold flex items-center gap-3">
+              <span className="text-3xl">{content.icon}</span>
+              <span className="text-primary neon-text-blue">{content.name}</span>
+            </h1>
+            <p className="text-muted-foreground text-sm mt-1">{content.description}</p>
+          </div>
+        </motion.div>
+
+        {/* Prerequisites */}
+        {content.prerequisites.length > 0 && (
+          <motion.div className="flex items-center gap-2 mb-6 flex-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
+            <span className="text-xs text-muted-foreground font-heading">Prerequisites:</span>
+            {content.prerequisites.map((p) => (
+              <span key={p} className="text-xs px-2 py-0.5 rounded-md bg-secondary/20 text-secondary font-body">{p}</span>
+            ))}
+          </motion.div>
+        )}
+
+        {/* Tabs */}
+        <motion.div className="flex gap-1 mb-6 bg-muted/20 rounded-lg p-1 overflow-x-auto" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-md font-heading text-sm whitespace-nowrap transition-all ${
+                  activeTab === tab.id ? 'bg-primary/20 text-primary neon-glow-blue' : 'text-muted-foreground hover:text-foreground'
+                }`}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                <Icon size={16} />
+                {tab.label}
+              </button>
+            );
+          })}
+        </motion.div>
+
+        {/* Tab Content */}
+        <AnimatePresence mode="wait">
+          <motion.div key={activeTab} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }} transition={{ duration: 0.2 }}>
+            {activeTab === 'topics' && <TopicsTab topics={content.topics} completedTopics={user?.completedTopics || []} onComplete={completeTopic} />}
+            {activeTab === 'videos' && <VideosTab videos={content.videos} />}
+            {activeTab === 'games' && <LearnByPlay topicName={content.name} games={getGamesForLanguage(name || '')} />}
+            {activeTab === 'practice' && <PracticeTab questions={content.codingProblems || []} />}
+            {activeTab === 'projects' && <ProjectsTab projects={content.projects || []} />}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+/* ─── Topics Tab ─── */
+const TopicsTab = ({ topics, completedTopics, onComplete }: { topics: any[]; completedTopics: string[]; onComplete: (id: string) => void }) => {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  if (topics.length === 0) return <EmptyState text="No topics available yet." />;
+
+  const diffColors: Record<string, string> = { Easy: 'text-accent', Medium: 'text-primary', Hard: 'text-destructive' };
+
+  return (
+    <div className="space-y-3">
+      {topics.map((topic, i) => {
+        const isExpanded = expandedId === topic.id;
+        const isCompleted = completedTopics.includes(topic.id);
+        return (
+          <motion.div key={topic.id} className="glass-card overflow-hidden" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
+            <button className="w-full flex items-center justify-between p-4 text-left" onClick={() => setExpandedId(isExpanded ? null : topic.id)}>
+              <div className="flex items-center gap-3">
+                <button className="flex-shrink-0" onClick={(e) => { e.stopPropagation(); onComplete(topic.id); }}>
+                  {isCompleted ? <CheckCircle2 size={20} className="text-accent" /> : <Circle size={20} className="text-muted-foreground hover:text-primary transition-colors" />}
+                </button>
+                <div>
+                  <h3 className={`font-heading text-sm font-semibold ${isCompleted ? 'line-through text-muted-foreground' : 'text-foreground'}`}>{topic.title}</h3>
+                  <div className="flex items-center gap-3 mt-1">
+                    <span className={`text-xs font-body ${diffColors[topic.difficulty]}`}>{topic.difficulty}</span>
+                    <span className="text-xs text-muted-foreground flex items-center gap-1"><Clock size={10} /> {topic.estimatedTime}</span>
+                  </div>
+                </div>
+              </div>
+              {isExpanded ? <ChevronDown size={16} className="text-muted-foreground" /> : <ChevronRight size={16} className="text-muted-foreground" />}
+            </button>
+            <AnimatePresence>
+              {isExpanded && (
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                  <div className="px-4 pb-4 pl-12">
+                    <div className="flex flex-wrap gap-2">
+                      {topic.subtopics.map((sub: string) => (
+                        <span key={sub} className="text-xs px-2.5 py-1 rounded-md bg-muted/50 text-foreground/70 font-body">{sub}</span>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+};
+
+/* ─── Videos Tab (YouTube Embed) ─── */
+const VideosTab = ({ videos }: { videos: any[] }) => {
+  const [filter, setFilter] = useState<string>('All');
+  const [playingId, setPlayingId] = useState<string | null>(null);
+
+  if (videos.length === 0) return <EmptyState text="No videos available yet." />;
+
+  const filtered = filter === 'All' ? videos : videos.filter((v) => v.language === filter || v.difficulty === filter);
+
+  const getVideoId = (url: string): string | null => {
+    const match = url.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    return match ? match[1] : null;
+  };
+
+  return (
+    <div>
+      <div className="flex gap-2 mb-4 flex-wrap">
+        {['All', 'English', 'Hindi', 'Beginner', 'Intermediate', 'Advanced'].map((f) => (
+          <button key={f} className={`px-3 py-1.5 rounded-md text-xs font-heading transition-all ${
+            filter === f ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground hover:text-foreground'
+          }`} onClick={() => setFilter(f)}>{f}</button>
+        ))}
+      </div>
+
+      <div className="space-y-4">
+        {filtered.map((video, i) => {
+          const videoId = getVideoId(video.url);
+          const isPlaying = playingId === video.id;
+
+          return (
+            <motion.div key={video.id} className="glass-card overflow-hidden" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+              {isPlaying && videoId ? (
+                <div className="aspect-video">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
+                    title={video.title}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <div
+                  className="relative aspect-video bg-muted/30 cursor-pointer group"
+                  onClick={() => setPlayingId(video.id)}
+                >
+                  {videoId && (
+                    <img
+                      src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
+                      alt={video.title}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-background/40 flex items-center justify-center group-hover:bg-background/20 transition-colors">
+                    <div className="w-16 h-16 rounded-full bg-destructive/90 flex items-center justify-center">
+                      <Play size={28} className="text-foreground ml-1" />
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div className="p-4">
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <Youtube size={18} className="text-destructive flex-shrink-0" />
+                    <h3 className="font-heading text-sm font-semibold text-foreground line-clamp-2">{video.title}</h3>
+                  </div>
+                  <a href={video.url} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 p-1 hover:bg-muted/50 rounded-md transition-colors" title="Open in YouTube">
+                    <ExternalLink size={14} className="text-muted-foreground" />
+                  </a>
+                </div>
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <span>{video.channel}</span><span>•</span><span>{video.duration}</span><span>•</span><span>{video.language}</span>
+                </div>
+                {!isPlaying && (
+                  <button onClick={() => setPlayingId(video.id)} className="mt-2 text-xs text-primary hover:text-primary/80 flex items-center gap-1">
+                    <Play size={12} /> Watch here
+                  </button>
+                )}
+                {isPlaying && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <button onClick={() => setPlayingId(null)} className="text-xs text-muted-foreground hover:text-foreground">
+                      Close player
+                    </button>
+                    <span className="text-xs text-muted-foreground">•</span>
+                    <a href={video.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:text-primary/80 flex items-center gap-1">
+                      <AlertCircle size={12} /> Video not working? Open on YouTube
+                    </a>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+
+/* ─── Coding Problems Tab (NO MCQs) ─── */
+const PracticeTab = ({ questions }: { questions: any[] }) => {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<string>('All');
+
+  if (questions.length === 0) return <EmptyState text="No coding problems yet." />;
+
+  const filtered = filter === 'All' ? questions : questions.filter((q) => q.difficulty === filter);
+  const diffColors: Record<string, string> = { Easy: 'text-accent', Medium: 'text-primary', Hard: 'text-destructive' };
+
+  return (
+    <div>
+      <div className="flex gap-2 mb-4">
+        {['All', 'Easy', 'Medium', 'Hard'].map((f) => (
+          <button key={f} className={`px-3 py-1.5 rounded-md text-xs font-heading transition-all ${
+            filter === f ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground hover:text-foreground'
+          }`} onClick={() => setFilter(f)}>{f}</button>
+        ))}
+      </div>
+
+      <div className="space-y-4">
+        {filtered.map((q, i) => {
+          const isExpanded = expandedId === q.id;
+          return (
+            <motion.div key={q.id} className="glass-card overflow-hidden" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
+              <button className="w-full p-5 text-left" onClick={() => setExpandedId(isExpanded ? null : q.id)}>
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Code size={14} className="text-primary" />
+                      <span className="text-xs text-muted-foreground font-heading">Problem {i + 1}</span>
+                      <span className={`text-xs font-heading ${diffColors[q.difficulty]}`}>{q.difficulty}</span>
+                      {q.category && <span className="text-xs px-2 py-0.5 rounded-md bg-muted/50 text-muted-foreground">{q.category}</span>}
+                    </div>
+                    <h3 className="font-heading text-sm font-semibold text-foreground">{q.title}</h3>
+                  </div>
+                  {isExpanded ? <ChevronDown size={16} className="text-muted-foreground" /> : <ChevronRight size={16} className="text-muted-foreground" />}
+                </div>
+              </button>
+
+              <AnimatePresence>
+                {isExpanded && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                    <div className="px-5 pb-5 space-y-4">
+                      {/* Problem Statement */}
+                      <div>
+                        <h4 className="text-xs font-heading text-muted-foreground mb-2">Problem Statement</h4>
+                        <p className="text-sm text-foreground/80 font-body">{q.problemStatement}</p>
+                      </div>
+
+                      {/* Input/Output Format */}
+                      {q.inputFormat && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div>
+                            <h4 className="text-xs font-heading text-muted-foreground mb-1">Input Format</h4>
+                            <p className="text-xs text-foreground/70 font-body">{q.inputFormat}</p>
+                          </div>
+                          <div>
+                            <h4 className="text-xs font-heading text-muted-foreground mb-1">Output Format</h4>
+                            <p className="text-xs text-foreground/70 font-body">{q.outputFormat}</p>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Constraints */}
+                      {q.constraints && (
+                        <div>
+                          <h4 className="text-xs font-heading text-muted-foreground mb-1">Constraints</h4>
+                          <p className="text-xs text-foreground/70 font-mono">{q.constraints}</p>
+                        </div>
+                      )}
+
+                      {/* Sample Test Cases */}
+                      {q.testCases && q.testCases.length > 0 && (
+                        <div>
+                          <h4 className="text-xs font-heading text-muted-foreground mb-2">Sample Test Cases</h4>
+                          <div className="space-y-2">
+                            {q.testCases.map((tc: any, ti: number) => (
+                              <div key={ti} className="bg-muted/30 rounded-lg p-3 grid grid-cols-2 gap-3">
+                                <div>
+                                  <span className="text-xs text-muted-foreground">Input:</span>
+                                  <pre className="text-xs font-mono text-foreground/80 mt-1">{tc.input}</pre>
+                                </div>
+                                <div>
+                                  <span className="text-xs text-muted-foreground">Output:</span>
+                                  <pre className="text-xs font-mono text-foreground/80 mt-1">{tc.output}</pre>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Approach */}
+                      {q.approach && (
+                        <div>
+                          <h4 className="text-xs font-heading text-muted-foreground mb-1">Approach</h4>
+                          <p className="text-xs text-foreground/70 font-body">{q.approach}</p>
+                        </div>
+                      )}
+
+                      {/* Solution */}
+                      {q.solution && (
+                        <div>
+                          <h4 className="text-xs font-heading text-muted-foreground mb-1">Optimized Solution</h4>
+                          <div className="bg-muted/30 rounded-lg p-3 overflow-x-auto">
+                            <pre className="text-xs font-mono text-foreground/80 whitespace-pre-wrap">{q.solution}</pre>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/* ─── Projects Tab ─── */
+const ProjectsTab = ({ projects }: { projects: any[] }) => {
+  const [filter, setFilter] = useState<string>('All');
+
+  if (projects.length === 0) return <EmptyState text="No project ideas available yet." />;
+
+  const filtered = filter === 'All' ? projects : projects.filter((p) => p.difficulty === filter);
+
+  const diffColors: Record<string, string> = {
+    Beginner: 'text-accent bg-accent/10',
+    Intermediate: 'text-primary bg-primary/10',
+    Advanced: 'text-secondary bg-secondary/10',
+    Capstone: 'text-destructive bg-destructive/10',
+  };
+
+  return (
+    <div>
+      <div className="flex gap-2 mb-4 flex-wrap">
+        {['All', 'Beginner', 'Intermediate', 'Advanced', 'Capstone'].map((f) => (
+          <button key={f} className={`px-3 py-1.5 rounded-md text-xs font-heading transition-all ${
+            filter === f ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground hover:text-foreground'
+          }`} onClick={() => setFilter(f)}>{f}</button>
+        ))}
+      </div>
+
+      <div className="space-y-4">
+        {filtered.map((project, i) => (
+          <motion.div key={project.id} className="glass-card p-5" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+            <div className="flex items-start justify-between mb-3">
+              <h3 className="font-heading text-sm font-semibold text-foreground">{project.title}</h3>
+              <span className={`text-xs px-2 py-0.5 rounded-md flex-shrink-0 ${diffColors[project.difficulty] || 'text-muted-foreground bg-muted/30'}`}>{project.difficulty}</span>
+            </div>
+            <p className="text-xs text-muted-foreground font-body mb-3">{project.description}</p>
+            {project.techStack && (
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                {project.techStack.map((tech: string) => (
+                  <span key={tech} className="text-xs px-2 py-0.5 rounded-md bg-primary/10 text-primary font-body">{tech}</span>
+                ))}
+              </div>
+            )}
+            {project.features && (
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground font-heading mb-1">Key Features:</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {project.features.map((feature: string) => (
+                    <span key={feature} className="text-xs px-2 py-0.5 rounded-md bg-muted/30 text-foreground/70 font-body">• {feature}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {project.learningOutcome && (
+              <p className="text-xs text-accent mt-3 font-body">💡 {project.learningOutcome}</p>
+            )}
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const EmptyState = ({ text }: { text: string }) => (
+  <div className="glass-card p-12 text-center">
+    <Star size={32} className="text-muted-foreground mx-auto mb-3" />
+    <p className="text-muted-foreground font-body">{text}</p>
+    <p className="text-xs text-muted-foreground/60 mt-1">Content coming soon!</p>
+  </div>
+);
+
+export default LanguageDetail;

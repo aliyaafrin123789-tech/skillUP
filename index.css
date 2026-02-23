@@ -1,0 +1,88 @@
+import {
+  Monitor, Cpu, Radio, Zap, Wrench, Building2, Brain, Database, ShieldCheck,
+} from 'lucide-react';
+
+export interface Branch {
+  id: string;
+  name: string;
+  shortName: string;
+  icon: any;
+  description: string;
+  color: string;
+}
+
+export const branches: Branch[] = [
+  { id: 'cse', name: 'Computer Science Engineering', shortName: 'CSE', icon: Monitor, description: 'Software development, algorithms, and computing systems', color: 'neon-blue' },
+  { id: 'it', name: 'Information Technology', shortName: 'IT', icon: Database, description: 'Information systems, networking, and web technologies', color: 'neon-purple' },
+  { id: 'ece', name: 'Electronics & Communication', shortName: 'ECE', icon: Radio, description: 'Electronic circuits, signal processing, and communication', color: 'neon-green' },
+  { id: 'eee', name: 'Electrical & Electronics', shortName: 'EEE', icon: Zap, description: 'Power systems, electrical machines, and control systems', color: 'neon-pink' },
+  { id: 'me', name: 'Mechanical Engineering', shortName: 'ME', icon: Wrench, description: 'Design, manufacturing, and thermal engineering', color: 'neon-blue' },
+  { id: 'ce', name: 'Civil Engineering', shortName: 'CE', icon: Building2, description: 'Structural design, construction, and urban planning', color: 'neon-purple' },
+  { id: 'aiml', name: 'AI & Machine Learning', shortName: 'AI/ML', icon: Brain, description: 'Artificial intelligence, deep learning, and neural networks', color: 'neon-green' },
+  { id: 'ds', name: 'Data Science', shortName: 'DS', icon: Cpu, description: 'Data analysis, visualization, and statistical modeling', color: 'neon-blue' },
+  { id: 'cs', name: 'Cyber Security', shortName: 'CySec', icon: ShieldCheck, description: 'Network security, cryptography, and ethical hacking', color: 'neon-pink' },
+];
+
+export interface YearRoadmap {
+  year: number;
+  semester1: { languages: string[]; skills: string[]; tools: string[] };
+  semester2: { languages: string[]; skills: string[]; tools: string[] };
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert';
+}
+
+export const roadmaps: Record<string, YearRoadmap[]> = {
+  cse: [
+    { year: 1, difficulty: 'Beginner', semester1: { languages: ['C', 'Python', 'Bash'], skills: ['Problem Solving', 'Basic Programming', 'Linux'], tools: ['VS Code', 'Git', 'Terminal'] }, semester2: { languages: ['C++', 'HTML', 'CSS'], skills: ['DSA Basics', 'Web Basics', 'Version Control'], tools: ['GitHub', 'Chrome DevTools', 'GCC'] } },
+    { year: 2, difficulty: 'Intermediate', semester1: { languages: ['Java', 'SQL', 'Python'], skills: ['DSA', 'OOP', 'DBMS', 'Computer Networks'], tools: ['IntelliJ', 'MySQL', 'Wireshark'] }, semester2: { languages: ['C++', 'TypeScript'], skills: ['Operating Systems', 'DBMS Advanced', 'Database Design', 'System Design Basics'], tools: ['GCC', 'Postman', 'MongoDB'] } },
+    { year: 3, difficulty: 'Advanced', semester1: { languages: ['React', 'TypeScript', 'Go'], skills: ['Frontend Dev', 'API Design', 'Kotlin'], tools: ['MongoDB', 'Docker', 'Redis'] }, semester2: { languages: ['Node.js', 'Spring Boot', 'Rust'], skills: ['System Design', 'Microservices', 'Cloud Computing'], tools: ['Kubernetes', 'AWS', 'Nginx'] } },
+    { year: 4, difficulty: 'Expert', semester1: { languages: ['Python ML', 'Go', 'Swift'], skills: ['Cloud Computing', 'DevOps', 'ML Basics'], tools: ['AWS', 'Terraform', 'CI/CD'] }, semester2: { languages: ['Advanced DSA'], skills: ['Interview Skills', 'Resume Building', 'Job & Internship Prep', 'Capstone', 'Open Source'], tools: ['LeetCode', 'LinkedIn', 'Portfolio'] } },
+  ],
+  it: [
+    { year: 1, difficulty: 'Beginner', semester1: { languages: ['C', 'Python', 'Bash'], skills: ['Programming Fundamentals', 'Logic', 'Linux'], tools: ['VS Code', 'Git', 'Terminal'] }, semester2: { languages: ['C++', 'HTML', 'CSS'], skills: ['Web Basics', 'Networking Intro', 'DSA Basics'], tools: ['GitHub', 'Wireshark', 'GCC'] } },
+    { year: 2, difficulty: 'Intermediate', semester1: { languages: ['Java', 'SQL', 'Python'], skills: ['DSA', 'DBMS', 'OOP', 'Computer Networks'], tools: ['Eclipse', 'MySQL', 'Postman'] }, semester2: { languages: ['C++', 'TypeScript'], skills: ['Operating Systems', 'DBMS Advanced', 'Security Basics', 'System Design Basics'], tools: ['GCC', 'MongoDB', 'Node.js'] } },
+    { year: 3, difficulty: 'Advanced', semester1: { languages: ['React', 'Node.js', 'Go'], skills: ['Cloud', 'DevOps', 'API Design'], tools: ['AWS', 'Docker', 'Redis'] }, semester2: { languages: ['Python', 'MongoDB', 'Kotlin'], skills: ['Big Data', 'ML Basics', 'Microservices'], tools: ['Hadoop', 'Spark', 'Kubernetes'] } },
+    { year: 4, difficulty: 'Expert', semester1: { languages: ['TypeScript', 'Kotlin', 'Rust'], skills: ['Mobile Dev', 'Architecture', 'Cloud Security'], tools: ['React Native', 'Firebase', 'Terraform'] }, semester2: { languages: ['Advanced Topics'], skills: ['Interview Skills', 'Resume Building', 'Job & Internship Prep', 'Capstone'], tools: ['Cloud Deploy', 'CI/CD', 'LinkedIn', 'Portfolio'] } },
+  ],
+  ece: [
+    { year: 1, difficulty: 'Beginner', semester1: { languages: ['C', 'Python'], skills: ['Circuit Basics', 'Electronics'], tools: ['Multisim', 'Tinkercad'] }, semester2: { languages: ['MATLAB'], skills: ['Signal Basics', 'Lab Work'], tools: ['Proteus', 'Oscilloscope'] } },
+    { year: 2, difficulty: 'Intermediate', semester1: { languages: ['Embedded C', 'Python'], skills: ['Microcontrollers', 'Digital Electronics', 'Computer Networks'], tools: ['Keil', 'Arduino IDE'] }, semester2: { languages: ['Verilog', 'VHDL'], skills: ['FPGA', 'Communication Systems', 'DSA Basics'], tools: ['Xilinx', 'MATLAB'] } },
+    { year: 3, difficulty: 'Advanced', semester1: { languages: ['Python', 'Arduino', 'C++'], skills: ['IoT', 'Signal Processing', 'OS Basics'], tools: ['Raspberry Pi', 'LabVIEW'] }, semester2: { languages: ['MATLAB'], skills: ['Antenna Design', 'RF', 'DBMS'], tools: ['HFSS', 'ADS'] } },
+    { year: 4, difficulty: 'Expert', semester1: { languages: ['SystemVerilog'], skills: ['VLSI Design', 'Embedded Systems'], tools: ['Cadence', 'Synopsys'] }, semester2: { languages: ['Python ML'], skills: ['Interview Skills', 'Resume Building', 'Job & Internship Prep', 'Project'], tools: ['TensorFlow', 'Edge AI', 'LinkedIn'] } },
+  ],
+  eee: [
+    { year: 1, difficulty: 'Beginner', semester1: { languages: ['C', 'Python'], skills: ['Circuit Analysis', 'Math'], tools: ['MATLAB', 'Multisim'] }, semester2: { languages: ['Python'], skills: ['Electronics Basics', 'Lab'], tools: ['Proteus', 'LTSpice'] } },
+    { year: 2, difficulty: 'Intermediate', semester1: { languages: ['MATLAB', 'Python'], skills: ['Power Systems', 'Machines', 'Computer Networks'], tools: ['ETAP', 'Simulink'] }, semester2: { languages: ['PLC Programming'], skills: ['Control Systems', 'Automation', 'DBMS'], tools: ['PSS/E', 'AutoCAD'] } },
+    { year: 3, difficulty: 'Advanced', semester1: { languages: ['Python', 'C++'], skills: ['Power Electronics', 'Drives', 'OS Basics'], tools: ['PSIM', 'PLECS'] }, semester2: { languages: ['Python Automation'], skills: ['Smart Grid', 'IoT'], tools: ['AutoCAD Electrical', 'SCADA'] } },
+    { year: 4, difficulty: 'Expert', semester1: { languages: ['Python', 'MATLAB'], skills: ['Renewable Energy', 'EV'], tools: ['Homer Pro', 'PVsyst'] }, semester2: { languages: ['Advanced Tools'], skills: ['Interview Skills', 'Resume Building', 'Job & Internship Prep', 'Capstone'], tools: ['Industry Software', 'Cloud', 'LinkedIn'] } },
+  ],
+  me: [
+    { year: 1, difficulty: 'Beginner', semester1: { languages: ['C', 'Python'], skills: ['Engineering Drawing', 'Math'], tools: ['AutoCAD', 'SolidWorks'] }, semester2: { languages: ['Python'], skills: ['Workshop Practice', 'Materials'], tools: ['CATIA', 'Fusion 360'] } },
+    { year: 2, difficulty: 'Intermediate', semester1: { languages: ['MATLAB', 'Python'], skills: ['Thermodynamics', 'Strength of Materials'], tools: ['SolidWorks', 'CATIA'] }, semester2: { languages: ['Python', 'C++'], skills: ['Fluid Mechanics', 'Manufacturing', 'DBMS'], tools: ['ANSYS', 'Mastercam'] } },
+    { year: 3, difficulty: 'Advanced', semester1: { languages: ['Python', 'MATLAB'], skills: ['CFD', 'FEA', 'OS Basics'], tools: ['ANSYS Fluent', 'Abaqus'] }, semester2: { languages: ['G-Code'], skills: ['CNC', '3D Printing'], tools: ['Cura', 'Ultimaker'] } },
+    { year: 4, difficulty: 'Expert', semester1: { languages: ['Python', 'ROS'], skills: ['Robotics', 'IoT'], tools: ['Gazebo', 'Arduino'] }, semester2: { languages: ['Advanced Tools'], skills: ['Interview Skills', 'Resume Building', 'Job & Internship Prep', 'Capstone', 'Industry 4.0'], tools: ['Digital Twin', 'Cloud', 'LinkedIn'] } },
+  ],
+  ce: [
+    { year: 1, difficulty: 'Beginner', semester1: { languages: ['AutoCAD', 'Python'], skills: ['Engineering Drawing', 'Surveying'], tools: ['AutoCAD', 'Total Station'] }, semester2: { languages: ['Python'], skills: ['Construction Materials', 'Math'], tools: ['SketchUp', 'Excel'] } },
+    { year: 2, difficulty: 'Intermediate', semester1: { languages: ['Revit', 'Python'], skills: ['Structural Analysis', 'Geotechnical'], tools: ['STAAD Pro', 'Revit'] }, semester2: { languages: ['Python'], skills: ['Transportation', 'Hydrology', 'DBMS'], tools: ['ETABS', 'HEC-RAS'] } },
+    { year: 3, difficulty: 'Advanced', semester1: { languages: ['Python', 'GIS'], skills: ['Project Management', 'BIM'], tools: ['ArcGIS', 'Primavera'] }, semester2: { languages: ['MATLAB'], skills: ['Environmental Eng', 'Estimation'], tools: ['SAP2000', 'MS Project'] } },
+    { year: 4, difficulty: 'Expert', semester1: { languages: ['Python'], skills: ['Smart City', 'Green Building'], tools: ['Tekla', 'Navisworks'] }, semester2: { languages: ['Advanced Tools'], skills: ['Interview Skills', 'Resume Building', 'Job & Internship Prep', 'Capstone'], tools: ['Construction Software', 'Drones', 'LinkedIn'] } },
+  ],
+  aiml: [
+    { year: 1, difficulty: 'Beginner', semester1: { languages: ['Python', 'SQL', 'C'], skills: ['Statistics', 'Linear Algebra', 'Linux'], tools: ['Jupyter', 'Anaconda', 'Git'] }, semester2: { languages: ['Python', 'Bash'], skills: ['Probability', 'Data Basics', 'DSA Basics'], tools: ['NumPy', 'Matplotlib', 'GitHub'] } },
+    { year: 2, difficulty: 'Intermediate', semester1: { languages: ['Python', 'Java'], skills: ['Machine Learning', 'Feature Eng', 'DBMS'], tools: ['Scikit-learn', 'Pandas'] }, semester2: { languages: ['Python', 'SQL'], skills: ['Deep Learning', 'Visualization', 'OS'], tools: ['TensorFlow', 'Seaborn'] } },
+    { year: 3, difficulty: 'Advanced', semester1: { languages: ['Python', 'TypeScript'], skills: ['NLP', 'Computer Vision', 'System Design'], tools: ['PyTorch', 'HuggingFace'] }, semester2: { languages: ['Python', 'Spark'], skills: ['Big Data', 'Reinforcement Learning'], tools: ['Databricks', 'MLflow'] } },
+    { year: 4, difficulty: 'Expert', semester1: { languages: ['Python', 'Go'], skills: ['MLOps', 'Cloud ML'], tools: ['AWS SageMaker', 'Kubeflow'] }, semester2: { languages: ['Advanced Topics'], skills: ['Interview Skills', 'Resume Building', 'Job & Internship Prep', 'Capstone'], tools: ['Papers', 'Deployment', 'LinkedIn'] } },
+  ],
+  ds: [
+    { year: 1, difficulty: 'Beginner', semester1: { languages: ['Python', 'SQL', 'C'], skills: ['Statistics', 'Math', 'Linux'], tools: ['Jupyter', 'Excel', 'Git'] }, semester2: { languages: ['R', 'Bash'], skills: ['Data Wrangling', 'Probability', 'DSA Basics'], tools: ['RStudio', 'Tableau', 'GitHub'] } },
+    { year: 2, difficulty: 'Intermediate', semester1: { languages: ['Python', 'Java'], skills: ['ML Basics', 'EDA', 'DBMS'], tools: ['Pandas', 'Scikit-learn'] }, semester2: { languages: ['Python', 'SQL'], skills: ['Data Visualization', 'Regression', 'OS'], tools: ['Plotly', 'Power BI'] } },
+    { year: 3, difficulty: 'Advanced', semester1: { languages: ['Python', 'Scala'], skills: ['Big Data', 'Deep Learning', 'System Design'], tools: ['Spark', 'TensorFlow'] }, semester2: { languages: ['Python'], skills: ['NLP', 'Time Series'], tools: ['NLTK', 'Prophet'] } },
+    { year: 4, difficulty: 'Expert', semester1: { languages: ['Python', 'Go'], skills: ['MLOps', 'Cloud Analytics'], tools: ['GCP', 'Airflow'] }, semester2: { languages: ['Advanced Topics'], skills: ['Interview Skills', 'Resume Building', 'Job & Internship Prep', 'Capstone'], tools: ['End-to-End ML', 'Dashboards', 'LinkedIn'] } },
+  ],
+  cs: [
+    { year: 1, difficulty: 'Beginner', semester1: { languages: ['Python', 'C', 'Bash'], skills: ['Networking Basics', 'OS', 'Linux'], tools: ['Wireshark', 'VirtualBox', 'Git'] }, semester2: { languages: ['Bash', 'C++'], skills: ['Linux Admin', 'Web Security Basics', 'DSA Basics'], tools: ['Kali Linux', 'Nmap', 'GitHub'] } },
+    { year: 2, difficulty: 'Intermediate', semester1: { languages: ['Python', 'Java'], skills: ['Cryptography', 'Network Security', 'DBMS'], tools: ['Burp Suite', 'Metasploit'] }, semester2: { languages: ['JavaScript', 'SQL', 'PHP'], skills: ['Web App Security', 'OWASP', 'Computer Networks'], tools: ['OWASP ZAP', 'SQLMap'] } },
+    { year: 3, difficulty: 'Advanced', semester1: { languages: ['Python', 'PowerShell', 'Go'], skills: ['Penetration Testing', 'Forensics', 'System Design'], tools: ['Autopsy', 'Volatility'] }, semester2: { languages: ['Python', 'Rust'], skills: ['Malware Analysis', 'SOC'], tools: ['SIEM', 'Splunk'] } },
+    { year: 4, difficulty: 'Expert', semester1: { languages: ['Python', 'Go', 'Rust'], skills: ['Cloud Security', 'DevSecOps'], tools: ['AWS Security', 'Terraform'] }, semester2: { languages: ['Advanced Topics'], skills: ['Interview Skills', 'Resume Building', 'Job & Internship Prep', 'Capstone', 'Bug Bounty'], tools: ['CTF', 'Portfolio', 'LinkedIn'] } },
+  ],
+};

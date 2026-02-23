@@ -1,0 +1,129 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { supabase } from '@/integrations/supabase/client';
+
+export interface User {
+  name: string;
+  email: string;
+  college: string;
+  year: 1 | 2 | 3 | 4;
+  branch?: string;
+  xp: number;
+  level: string;
+  streak: number;
+  badges: string[];
+  completedTopics: string[];
+}
+
+interface AppStore {
+  user: User | null;
+  isAuthenticated: boolean;
+  selectedBranch: string | null;
+  authLoading: boolean;
+  login: (user: User) => void;
+  logout: () => void;
+  selectBranch: (branch: string) => void;
+  addXP: (amount: number) => void;
+  completeTopic: (topicId: string) => void;
+  setAuthLoading: (loading: boolean) => void;
+  syncProfileFromDB: (userId: string) => Promise<void>;
+  updateProfileInDB: (userId: string, data: Partial<User>) => Promise<void>;
+}
+
+const getLevelFromXP = (xp: number): string => {
+  if (xp >= 5000) return 'Expert';
+  if (xp >= 3000) return 'Advanced';
+  if (xp >= 1500) return 'Intermediate';
+  if (xp >= 500) return 'Beginner';
+  return 'Novice';
+};
+
+export const useAppStore = create<AppStore>()(
+  persist(
+    (set) => ({
+      user: null,
+      isAuthenticated: false,
+      selectedBranch: null,
+      authLoading: true,
+      login: (user) => set({ user, isAuthenticated: true }),
+      logout: async () => {
+        await supabase.auth.signOut();
+        set({ user: null, isAuthenticated: false, selectedBranch: null });
+      },
+      selectBranch: (branch) => {
+        set({ selectedBranch: branch });
+        // Sync branch to DB
+        supabase.auth.getUser().then(({ data }) => {
+          if (data.user) {
+            supabase.from('profiles').update({ branch }).eq('user_id', data.user.id);
+          }
+        });
+      },
+      setAuthLoading: (loading) => set({ authLoading: loading }),
+      addXP: (amount) =>
+        set((state) => {
+          if (!state.user) return state;
+          const newXP = state.user.xp + amount;
+          return { user: { ...state.user, xp: newXP, level: getLevelFromXP(newXP) } };
+        }),
+      completeTopic: (topicId) =>
+        set((state) => {
+          if (!state.user) return state;
+          if (state.user.completedTopics.includes(topicId)) return state;
+          const newTopics = [...state.user.completedTopics, topicId];
+          const newXP = state.user.xp + 50;
+          // Sync to DB
+          supabase.auth.getUser().then(({ data }) => {
+            if (data.user) {
+              supabase.from('profiles').update({
+                completed_topics: newTopics,
+                xp: newXP,
+                level: getLevelFromXP(newXP),
+              }).eq('user_id', data.user.id);
+            }
+          });
+          return {
+            user: {
+              ...state.user,
+              completedTopics: newTopics,
+              xp: newXP,
+              level: getLevelFromXP(newXP),
+            },
+          };
+        }),
+      syncProfileFromDB: async (userId: string) => {
+        const { data } = await supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle();
+        if (data) {
+          const user: User = {
+            name: data.name || '',
+            email: data.email || '',
+            college: data.college || '',
+            year: (data.year as 1 | 2 | 3 | 4) || 1,
+            branch: data.branch || undefined,
+            xp: data.xp || 0,
+            level: data.level || 'Novice',
+            streak: data.streak || 0,
+            badges: data.badges || ['First Login'],
+            completedTopics: data.completed_topics || [],
+          };
+          set({
+            user,
+            isAuthenticated: true,
+            selectedBranch: data.branch || null,
+          });
+        }
+      },
+      updateProfileInDB: async (userId: string, updates: Partial<User>) => {
+        const dbUpdates: Record<string, any> = {};
+        if (updates.name !== undefined) dbUpdates.name = updates.name;
+        if (updates.college !== undefined) dbUpdates.college = updates.college;
+        if (updates.year !== undefined) dbUpdates.year = updates.year;
+        if (updates.branch !== undefined) dbUpdates.branch = updates.branch;
+        if (Object.keys(dbUpdates).length > 0) {
+          await supabase.from('profiles').update(dbUpdates).eq('user_id', userId);
+        }
+      },
+    }),
+    { name: 'skillzup-store' }
+  )
+);

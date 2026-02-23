@@ -1,0 +1,276 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { useAppStore } from '@/store/useAppStore';
+import { branches } from '@/data/branches';
+import { roadmaps } from '@/data/branches';
+import {
+  BookOpen, Code2, Trophy, Flame, Star, ChevronRight,
+  LogOut, Zap, Target, TrendingUp,
+} from 'lucide-react';
+
+const difficultyColors: Record<string, string> = {
+  Beginner: 'text-accent',
+  Intermediate: 'text-primary',
+  Advanced: 'text-secondary',
+  Expert: 'text-neon-pink',
+};
+
+const LanguageTag = ({ name }: { name: string }) => {
+  const navigate = useNavigate();
+  return (
+    <button
+      onClick={(e) => { e.stopPropagation(); navigate(`/language/${encodeURIComponent(name)}`); }}
+      className="text-xs px-2.5 py-1 rounded-md bg-primary/10 text-primary font-body hover:bg-primary/20 hover:scale-105 transition-all cursor-pointer"
+    >
+      {name}
+    </button>
+  );
+};
+
+const Dashboard = () => {
+  const { user, selectedBranch, logout } = useAppStore();
+  const navigate = useNavigate();
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+
+  const branch = branches.find((b) => b.id === selectedBranch);
+  const yearData = roadmaps[selectedBranch || 'cse'] || roadmaps.cse;
+
+  if (!user) {
+    navigate('/');
+    return null;
+  }
+
+  const totalTopics = yearData.reduce(
+    (acc, y) => acc + y.semester1.languages.length + y.semester1.skills.length + y.semester2.languages.length + y.semester2.skills.length, 0
+  );
+  const completedCount = user.completedTopics.length;
+  const progressPercent = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
+
+  return (
+    <div className="min-h-screen bg-background cyber-grid">
+      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[150px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[150px] pointer-events-none" />
+
+      <div className="relative max-w-6xl mx-auto px-4 py-8">
+        {/* Header */}
+        <motion.div
+          className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <div>
+            <h1 className="font-display text-2xl md:text-3xl font-bold">
+              Welcome back, <span className="text-primary neon-text-blue">{user.name}</span>
+            </h1>
+            <p className="text-muted-foreground text-sm mt-1 font-body">
+              {branch?.name} • {user.year}
+              {user.year === 1 ? 'st' : user.year === 2 ? 'nd' : user.year === 3 ? 'rd' : 'th'} Year
+              • {user.college}
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate('/branches')}
+              className="px-4 py-2 text-sm glass-card text-muted-foreground hover:text-foreground transition-colors font-heading"
+            >
+              Change Branch
+            </button>
+            <button
+              onClick={() => { logout(); navigate('/'); }}
+              className="px-4 py-2 text-sm glass-card text-destructive hover:text-destructive/80 transition-colors font-heading flex items-center gap-2"
+            >
+              <LogOut size={14} /> Logout
+            </button>
+          </div>
+        </motion.div>
+
+        {/* Stats Row */}
+        <motion.div
+          className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          {[
+            { icon: Zap, label: 'XP', value: user.xp.toString(), color: 'text-primary' },
+            { icon: Star, label: 'Level', value: user.level, color: 'text-secondary' },
+            { icon: Flame, label: 'Streak', value: `${user.streak} days`, color: 'text-accent' },
+            { icon: Trophy, label: 'Badges', value: user.badges.length.toString(), color: 'text-neon-pink' },
+          ].map((stat, i) => (
+            <div key={i} className="glass-card p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <stat.icon size={16} className={stat.color} />
+                <span className="text-xs text-muted-foreground font-heading">{stat.label}</span>
+              </div>
+              <p className="font-display text-xl font-bold text-foreground">{stat.value}</p>
+            </div>
+          ))}
+        </motion.div>
+
+        {/* Progress */}
+        <motion.div
+          className="glass-card p-5 mb-8"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-heading text-base font-semibold flex items-center gap-2">
+              <Target size={16} className="text-primary" /> Overall Progress
+            </h2>
+            <span className="text-primary font-display text-sm">{progressPercent}%</span>
+          </div>
+          <div className="h-2 bg-muted/50 rounded-full overflow-hidden">
+            <motion.div
+              className="h-full bg-gradient-to-r from-primary to-accent rounded-full"
+              initial={{ width: 0 }}
+              animate={{ width: `${progressPercent}%` }}
+              transition={{ duration: 1, delay: 0.5 }}
+            />
+          </div>
+        </motion.div>
+
+        {/* Timeline */}
+        <motion.div
+          className="mb-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+        >
+          <h2 className="font-heading text-lg font-semibold mb-4 flex items-center gap-2">
+            <TrendingUp size={18} className="text-primary" /> Year-wise Roadmap
+          </h2>
+
+          {/* Year Timeline Bar */}
+          <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2">
+            {yearData.map((yr, i) => (
+              <motion.button
+                key={yr.year}
+                className={`flex-shrink-0 px-6 py-3 rounded-lg font-heading text-sm transition-all ${
+                  selectedYear === yr.year
+                    ? 'bg-primary/20 text-primary neon-glow-blue border border-primary/30'
+                    : 'glass-card text-muted-foreground hover:text-foreground'
+                }`}
+                onClick={() => setSelectedYear(selectedYear === yr.year ? null : yr.year)}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 + i * 0.1 }}
+              >
+                Year {yr.year}
+                <span className={`ml-2 text-xs ${difficultyColors[yr.difficulty]}`}>
+                  {yr.difficulty}
+                </span>
+              </motion.button>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Year Cards */}
+        <AnimatePresence mode="wait">
+          {selectedYear ? (
+            <YearDetail
+              key={selectedYear}
+              data={yearData.find((y) => y.year === selectedYear)!}
+            />
+          ) : (
+            <motion.div
+              className="grid grid-cols-1 md:grid-cols-2 gap-5"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              {yearData.map((yr, i) => (
+                <YearCard
+                  key={yr.year}
+                  data={yr}
+                  index={i}
+                  onClick={() => setSelectedYear(yr.year)}
+                />
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+const YearCard = ({ data, index, onClick }: { data: any; index: number; onClick: () => void }) => (
+  <motion.div
+    className="glass-card p-6 cursor-pointer group hover:border-primary/30 transition-colors"
+    initial={{ opacity: 0, y: 30 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: 0.4 + index * 0.1 }}
+    onClick={onClick}
+    whileHover={{ y: -4 }}
+  >
+    <div className="flex items-center justify-between mb-4">
+      <h3 className="font-display text-xl font-bold">
+        Year {data.year}
+      </h3>
+      <span className={`text-xs font-heading px-2 py-1 rounded-md bg-muted/50 ${difficultyColors[data.difficulty]}`}>
+        {data.difficulty}
+      </span>
+    </div>
+    <div className="space-y-2 mb-4">
+      <div className="flex flex-wrap gap-1.5">
+        {[...data.semester1.languages, ...data.semester2.languages].slice(0, 6).map((lang: string) => (
+          <LanguageTag key={lang} name={lang} />
+        ))}
+      </div>
+    </div>
+    <div className="flex items-center text-sm text-primary font-heading group-hover:gap-2 transition-all gap-1">
+      Explore <ChevronRight size={14} />
+    </div>
+  </motion.div>
+);
+
+const YearDetail = ({ data }: { data: any }) => (
+  <motion.div
+    className="space-y-6"
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, y: -20 }}
+  >
+    <div className="flex items-center gap-3 mb-2">
+      <h2 className="font-display text-2xl font-bold">Year {data.year}</h2>
+      <span className={`text-sm font-heading ${difficultyColors[data.difficulty]}`}>
+        {data.difficulty}
+      </span>
+    </div>
+
+    {[
+      { title: 'Semester 1', sem: data.semester1 },
+      { title: 'Semester 2', sem: data.semester2 },
+    ].map(({ title, sem }) => (
+      <div key={title} className="glass-card p-6">
+        <h3 className="font-heading text-base font-semibold text-primary mb-4 flex items-center gap-2">
+          <BookOpen size={16} /> {title}
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            { label: 'Languages', items: sem.languages, icon: Code2 },
+            { label: 'Skills', items: sem.skills, icon: Target },
+            { label: 'Tools', items: sem.tools, icon: Zap },
+          ].map(({ label, items, icon: Icon }) => (
+            <div key={label}>
+              <p className="text-xs text-muted-foreground font-heading mb-2 flex items-center gap-1">
+                <Icon size={12} /> {label}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {items.map((item: string) => (
+                  <LanguageTag key={item} name={item} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </motion.div>
+);
+
+export default Dashboard;
